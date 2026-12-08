@@ -2,3 +2,5 @@ out/
 dist/
 sources.txt
 *.class
+data/
+data-test/

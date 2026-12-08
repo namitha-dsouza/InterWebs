@@ -55,4 +55,24 @@ java -cp out interwebs.SeedDataRunner
 java -cp out interwebs.RepositoryRunner
 java -cp out interwebs.NotificationRunner
 java -cp out interwebs.DtoRunner
+java -cp out interwebs.PersistenceRunner
 ```
+
+`PersistenceRunner` writes to its own `data-test` folder. Add `--reset` to delete that folder afterwards.
+
+## Storage
+
+The service can keep its data in two ways. The choice is one argument to `RepositoryFactory`:
+
+| `StorageMode` | New posts and follows | Notes |
+| --- | --- | --- |
+| `MEMORY` | Lost when the service stops | What the brief asks for |
+| `FILE` | Saved in `data/posts.txt` and `data/follows.txt` | Bonus: they survive a restart |
+
+Users are always hard-coded. Starting posts and follows come from `HardCodedSeedData`.
+
+In `FILE` mode:
+- `posts.txt` only holds posts made while the service was running. The starting posts always come from the seed data.
+- `follows.txt` holds the full, current follow list (including mutes). Once it exists, it replaces the starting follows.
+- Both are plain text, one line per post or follow, so you can open them in any editor.
+- To start fresh with only the hard-coded data, stop the service and delete the `data` folder.
