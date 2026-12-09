@@ -4,3 +4,6 @@ sources.txt
 *.class
 data/
 data-test/
+out-test/
+lib/
+sources-test.txt

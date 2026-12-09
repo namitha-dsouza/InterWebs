@@ -60,6 +60,37 @@ java -cp out interwebs.PersistenceRunner
 
 `PersistenceRunner` writes to its own `data-test` folder. Add `--reset` to delete that folder afterwards.
 
+## Unit tests (JUnit 5)
+
+The real tests for task B10. Run them from this `service` folder:
+
+| Windows | Mac / Linux |
+| --- | --- |
+| `.\test.bat` | `sh test.sh` |
+
+The first run downloads the JUnit console jar (about 2 MB) into `lib/` (needs internet once). If you are offline, download
+`junit-platform-console-standalone-1.10.2.jar` from Maven Central
+(`https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/`) and save it in `lib/`.
+The script compiles `src` and `test` into `out-test/`, runs every test and prints a tree of results. It exits with an error code if any test fails.
+
+Some "Skipped line ..." messages in the output are expected: they come from tests that feed damaged files to the file repositories on purpose.
+
+To run the tests in IntelliJ or VS Code, add the same jar as a library and mark `test` as the test source folder.
+
+| Test package | What it checks |
+| --- | --- |
+| `interwebs.model` | `User` (clean-up, equality), `Post` (IDs, ordering, no length rule), `Follow` (no self-follow, mute, equality) |
+| `interwebs.validation` | Each check on its own, and the chain: 250 is allowed, 251 is not, emojis count as 1, banned words, empty/null text |
+| `interwebs.repository` | The in-memory and file repositories (see below), `RepositoryFactory` |
+| `interwebs.seed` | The hard-coded data follows the brief (under 10 users, everyone follows 2+, valid posts) |
+
+**One contract, two implementations.** `PostRepositoryContractTest` and `FollowRepositoryContractTest` hold the tests that every repository must pass.
+`InMemory...Test` and `File...Test` extend them, so the same tests run against both implementations. This is the Liskov Substitution Principle as a test: if the file version passes everything the in-memory version does, the service can swap them without noticing.
+The file tests add checks of their own (survives a restart, damaged lines skipped, tabs and new lines in posts).
+
+`test/interwebs/testsupport/TestSeedData.java` is a small fixed data set (4 users, 5 posts) used instead of `HardCodedSeedData`, whose post times change on every run.
+Each test uses its own temporary folder, so `data/` is never touched.
+
 ## Storage
 
 The service can keep its data in two ways. The choice is one argument to `RepositoryFactory`:
